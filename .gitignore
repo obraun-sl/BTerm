@@ -1,0 +1,8 @@
+# Build trees (cmake -B build, package_ui.sh's build_appimage)
+/build/
+/build_*/
+/build-*/
+
+# Packages written by package_agent.sh and package_ui.sh
+/*.run
+/*.AppImage

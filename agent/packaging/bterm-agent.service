@@ -1,0 +1,26 @@
+[Unit]
+Description=BTerm Bluetooth terminal agent
+After=bluetooth.service dbus.service
+Requires=bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/BTermAgent
+Restart=always
+RestartSec=3
+# Root is required: PAM authentication and dropping into the user's shell.
+User=root
+KillMode=control-group
+# Holds the host key, the device's identity for clients (--host-key).
+StateDirectory=bterm
+StateDirectoryMode=0700
+# The agent hands out login shells; they must not inherit a hardened sandbox.
+StandardOutput=journal
+StandardError=journal
+# This unit doubles as the configuration file: agent options go on ExecStart
+# above (--name, --allow-user, --max-sessions, --allow-discovery,
+# --hide-users, --host-key...). The installers keep a locally edited copy
+# across upgrades and put the new one next to it as .new.
+
+[Install]
+WantedBy=multi-user.target

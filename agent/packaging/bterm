@@ -1,0 +1,31 @@
+# PAM stack for BTermAgent.
+#
+# Authentication and account policy come from the system's own stacks, so
+# password ageing, nologin and sssd behave exactly as they do for SSH.
+@include common-auth
+@include common-account
+@include common-password
+
+# The session phase is deliberately NOT @include common-session.
+#
+# BTermAgent is a single long-lived daemon that serves every session, unlike
+# sshd which forks per connection. Session modules act on the *calling*
+# process, so the usual stack would apply to the daemon itself:
+#
+#   pam_systemd  moves the agent into the user's logind scope
+#                (/user.slice/user-1000.slice/session-N.scope). The agent then
+#                leaves its own systemd cgroup: its log lines stop being
+#                attributed to bterm-agent.service, `systemctl stop` no longer
+#                reaches it through the cgroup, and the service can be killed
+#                when that user session ends.
+#   pam_limits   applies the user's rlimits to the daemon.
+#   pam_loginuid stamps the daemon's /proc/self/loginuid with that user.
+#
+# What is left is safe to run from a daemon and is all this tool needs.
+# The cost is that a BTerm login is not a logind session: it does not show up
+# in `loginctl` or `who`, and XDG_RUNTIME_DIR is only set when the user already
+# has one. Add `@include common-session` back if you need a real logind session
+# and accept the consequences above.
+session  optional  pam_env.so readenv=1
+session  optional  pam_env.so readenv=1 envfile=/etc/default/locale
+session  required  pam_unix.so
